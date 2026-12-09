@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 import 'game.dart';
 import 'score_storage.dart';
@@ -100,7 +100,6 @@ class _GameScreenState extends State<GameScreen>
     ).listen(
       (AccelerometerEvent event) {
         if (!_manualMode && _isForeground) {
-          // Invertimos X para que inclinar a la izquierda/derecha coincida con el movimiento en pantalla.
           _rawTiltX = (-event.x).clamp(-8.0, 8.0);
           _accelZ = event.z;
         }
@@ -132,7 +131,6 @@ class _GameScreenState extends State<GameScreen>
 
     final previousCentury = _game.centuryLevel;
 
-    // Suavizado exponencial para evitar temblores leves por el pulso de la mano.
     const smoothingFactor = 0.25;
     _smoothTiltX += (_rawTiltX - _smoothTiltX) * smoothingFactor;
     final effectiveTiltX = _smoothTiltX.abs() < 0.18 ? 0.0 : _smoothTiltX;
@@ -247,7 +245,6 @@ class _GameScreenState extends State<GameScreen>
       body: SafeArea(
         child: Column(
           children: [
-            // HUD superior: Puntos, Récord y Vidas
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
               child: Row(
@@ -273,26 +270,31 @@ class _GameScreenState extends State<GameScreen>
                 ],
               ),
             ),
-
-            // Sub-barra de velocidad progresiva / nivel
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Nivel de velocidad: ${_game.centuryLevel + 1} (x${_game.speedScale.toStringAsFixed(1)})',
-                    style: Theme.of(context).textTheme.bodySmall,
+                  Expanded(
+                    child: Text(
+                      'Nivel vel.: ${_game.centuryLevel + 1} (x${_game.speedScale.toStringAsFixed(1)})',
+                      style: Theme.of(context).textTheme.bodySmall,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                  Text(
-                    '+10 pts lenguaje · -1 vida bug o caída',
-                    style: Theme.of(context).textTheme.bodySmall,
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      '+10 lang · -1 bug/caída',
+                      style: Theme.of(context).textTheme.bodySmall,
+                      textAlign: TextAlign.end,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ],
               ),
             ),
-
-            // Control manual para emulador / pruebas sin inclinación
             SwitchListTile(
               dense: true,
               title: Text(
@@ -309,8 +311,6 @@ class _GameScreenState extends State<GameScreen>
                 });
               },
             ),
-
-            // Área principal del juego
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
@@ -329,14 +329,11 @@ class _GameScreenState extends State<GameScreen>
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
-                          // Fondo y guías dibujados con código Flutter
                           CustomPaint(
                             painter: _ArenaBackgroundPainter(
                               colorScheme: colorScheme,
                             ),
                           ),
-
-                          // Ítems cayendo (lenguajes y bugs)
                           for (final item in _game.entities)
                             Positioned(
                               left: item.x - item.size / 2,
@@ -345,8 +342,6 @@ class _GameScreenState extends State<GameScreen>
                               height: item.size,
                               child: _FallingSprite(entity: item),
                             ),
-
-                          // Desarrollador con su laptop en la parte inferior
                           if (_game.size.width > 0 && _game.size.height > 0)
                             Positioned(
                               left: _game.playerRect.left,
@@ -357,8 +352,6 @@ class _GameScreenState extends State<GameScreen>
                                 assetPath: DeveloperGame.playerAssetPath,
                               ),
                             ),
-
-                          // Aviso temporal al subir de centena (100, 200, 300...)
                           if (_statusBanner != null && _game.running)
                             Positioned(
                               top: 14,
@@ -393,8 +386,6 @@ class _GameScreenState extends State<GameScreen>
                                 ),
                               ),
                             ),
-
-                          // Modal inicial o de "Juego terminado"
                           if (!_game.running)
                             Center(
                               child: Card(
@@ -445,8 +436,6 @@ class _GameScreenState extends State<GameScreen>
                 ),
               ),
             ),
-
-            // Controles táctiles opcionales cuando está activo el modo manual
             if (_manualMode)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -466,8 +455,6 @@ class _GameScreenState extends State<GameScreen>
                   ],
                 ),
               ),
-
-            // Lectura diagnóstica del sensor
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
               child: Text(
@@ -539,7 +526,7 @@ class _FallingSprite extends StatelessWidget {
       child: Image.asset(
         entity.assetPath,
         fit: BoxFit.contain,
-        errorBuilder: (_, __, ___) => Center(
+        errorBuilder: (_, _, _) => Center(
           child: isBug
               ? const Icon(Icons.bug_report, color: Colors.redAccent, size: 26)
               : Text(
@@ -573,7 +560,7 @@ class _DeveloperSprite extends StatelessWidget {
       child: Image.asset(
         assetPath,
         fit: BoxFit.contain,
-        errorBuilder: (_, __, ___) => const Column(
+        errorBuilder: (_, _, _) => const Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(Icons.person, size: 24, color: Colors.indigo),
@@ -607,8 +594,7 @@ class _ArenaBackgroundPainter extends CustomPainter {
       canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
     }
 
-    // Franja sutil inferior donde se desplaza el desarrollador
-    final floorHeight = 96.0;
+    const floorHeight = 96.0;
     final floorRect = Rect.fromLTWH(
       0,
       size.height - floorHeight,
