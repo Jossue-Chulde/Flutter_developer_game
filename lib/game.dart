@@ -60,13 +60,15 @@ class DeveloperGame {
   static const String playerAssetPath = 'assets/images/dev_laptop.png';
 
   final Random _random;
+  late int _bestScore;
+
   DeveloperGame({Random? random, int bestScore = 0})
-      : _random = random ?? Random(),
-        _bestScore = bestScore;
+      : _random = random ?? Random() {
+    _bestScore = bestScore;
+  }
 
   Size size = Size.zero;
   int score = 0;
-  int _bestScore;
   int lives = 3;
   bool running = false;
   bool gameOver = false;
@@ -132,7 +134,8 @@ class DeveloperGame {
     const itemSize = 44.0;
     const horizontalPadding = 16.0;
     final minCenterX = horizontalPadding + itemSize / 2;
-    final maxCenterX = max(minCenterX, size.width - horizontalPadding - itemSize / 2);
+    final maxCenterX =
+        max(minCenterX, size.width - horizontalPadding - itemSize / 2);
     final spawnX =
         minCenterX + _random.nextDouble() * max(0, maxCenterX - minCenterX);
     final spawnY = initialY ?? (-itemSize / 2);
@@ -187,7 +190,8 @@ class DeveloperGame {
     // Movimiento horizontal fluido controlado por inclinación (eje horizontal).
     const maxHorizontalSpeed = 420.0;
     const tiltSensitivity = 95.0;
-    final desiredVx = (tiltX * tiltSensitivity).clamp(-maxHorizontalSpeed, maxHorizontalSpeed);
+    final desiredVx =
+        (tiltX * tiltSensitivity).clamp(-maxHorizontalSpeed, maxHorizontalSpeed);
     playerX += desiredVx * dt;
 
     final halfPlayer = playerWidth / 2;
@@ -196,7 +200,8 @@ class DeveloperGame {
     playerX = playerX.clamp(minX, maxX).toDouble();
 
     // Generación periódica de ítems (se acelera suavemente con el nivel de centena).
-    final spawnInterval = (1.05 / (1.0 + centuryLevel * 0.12)).clamp(0.42, 1.05);
+    final spawnInterval =
+        (1.05 / (1.0 + centuryLevel * 0.12)).clamp(0.42, 1.05);
     _spawnTimer += dt;
     if (_spawnTimer >= spawnInterval) {
       _spawnTimer = 0;
