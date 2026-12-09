@@ -74,4 +74,14 @@ flutter build apk --release
 ```
 La APK generada quedará en build/app/outputs/flutter-apk/.   
 
+---
 ## Capturas de pantalla de la aplicación
+
+
+----
+## APK
+
+https://drive.google.com/file/d/1Y9raO2MwMHU0uSZ9LeLW9nyc3g7Y6zkm/view?usp=sharing
+
+
+
