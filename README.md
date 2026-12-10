@@ -76,12 +76,15 @@ La APK generada quedará en build/app/outputs/flutter-apk/.
 
 ---
 ## Capturas de pantalla de la aplicación
+---
+| Movimiento con Sensor | Movimiento con Botones | 
+|:---:|:---:|
+| <img width="579" height="1280" alt="img1" src="https://github.com/user-attachments/assets/39adb6bc-870f-4aaf-a133-61e583bcb6c3" /> | <img width="579" height="1280" alt="img2" src="https://github.com/user-attachments/assets/adc73ccc-01fe-4b78-b355-f4ca03117b95" /> |
+| Juego Terminado | Progreso de Juego |
+| <img width="579" height="1280" alt="img3" src="https://github.com/user-attachments/assets/1a75d540-440c-4919-ae10-c9092aeef588" /> | <img width="579" height="1280" alt="img4" src="https://github.com/user-attachments/assets/78271909-e0f4-4e6a-a4ab-cf41680ec6d9" /> |
 
-
-----
+---
 ## APK
 
 https://drive.google.com/file/d/1Y9raO2MwMHU0uSZ9LeLW9nyc3g7Y6zkm/view?usp=sharing
-
-
 
